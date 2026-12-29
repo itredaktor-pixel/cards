@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Новогодние послания · Метафорические карты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Philosopher:wght@400;700&family=Forum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0D1C2E;          /* тёмно-синий фон обложек */
+  --night-2:#13263c;
+  --gold:#F6E8C8;           /* золотисто-кремовый */
+  --gold-2:#fbeecb;
+  --cream:#FBECDA;          /* фон оборотов */
+  --cream-2:#fff4e2;
+  --ink:#1c2f44;            /* тёмно-синий текст на креме */
+  --ink-soft:#3a4d63;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --serif:'Philosopher','Forum','Georgia',serif;
+  --script:'Marck Script','Brush Script MT',cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;}
+body{
+  font-family:var(--serif);
+  color:var(--gold);
+  background:#0D1C2E;
+  min-height:100%;
+  overflow-x:hidden;
+}
+/* звёздный / снежный фон */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.stage-wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ---------- ВЕРХНЯЯ ШАПКА ---------- */
+.topbar{position:fixed;top:0;right:0;z-index:10;display:flex;align-items:center;justify-content:flex-end;gap:12px;
+  padding:16px 20px;}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--script);font-size:22px;color:var(--gold);}
+.brand .star{filter:drop-shadow(0 0 6px rgba(246,232,200,.6));}
+.sound-btn{background:rgba(246,232,200,.08);border:1px solid rgba(246,232,200,.25);
+  color:var(--gold);border-radius:999px;padding:7px 14px;font-family:var(--serif);font-size:13px;
+  cursor:pointer;transition:.25s;}
+.sound-btn:hover{background:rgba(246,232,200,.16);}
+
+/* ---------- СЦЕНЫ ---------- */
+.scene{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 18px 40px;text-align:center;}
+.scene.active{display:flex;animation:fade .6s ease both;}
+@keyframes fade{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+.eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:rgba(246,232,200,.6);margin:0 0 10px;}
+h1.title{font-family:var(--script);font-weight:400;font-size:clamp(34px,7vw,62px);
+  margin:0 0 6px;color:var(--gold);text-shadow:0 0 28px rgba(246,232,200,.35);line-height:1.05;}
+.subtitle{max-width:560px;color:rgba(246,232,200,.82);font-size:clamp(15px,2.4vw,18px);
+  line-height:1.55;margin:8px auto 26px;}
+
+/* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
+#sceneQuestion{padding:0;}
+.hero-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;
+  width:min(94vw,calc((100vh - 130px) * 592 / 840));}
+.hero-text{margin:0;text-align:center;width:100%;font-size:clamp(13px,1.8vw,15px);line-height:1.5;
+  color:rgba(246,232,200,.8);}
+.hero{position:relative;width:100%;aspect-ratio:592/840;overflow:hidden;}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.hero-btnwrap{position:absolute;left:0;right:0;bottom:11%;display:flex;justify-content:center;}
+.hero-btnwrap .btn{padding:14px 36px;font-size:17px;}
+
+/* ---------- ВВОД ВОПРОСА ---------- */
+.question-card{width:min(620px,94vw);background:rgba(246,232,200,.06);
+  border:1px solid rgba(246,232,200,.18);border-radius:22px;padding:22px 22px 24px;
+  box-shadow:var(--shadow);backdrop-filter:blur(4px);}
+textarea#question{width:100%;min-height:84px;resize:none;border:none;outline:none;background:transparent;
+  color:var(--gold-2);font-family:var(--serif);font-size:18px;line-height:1.5;text-align:center;
+  placeholder-color:rgba(246,232,200,.5);}
+textarea#question::placeholder{color:rgba(246,232,200,.45);}
+
+.btn{appearance:none;border:none;cursor:pointer;font-family:var(--serif);font-weight:700;
+  border-radius:999px;padding:14px 30px;font-size:17px;letter-spacing:.02em;transition:.25s;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#3a2b12;
+  box-shadow:0 10px 26px rgba(246,232,200,.25);}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(246,232,200,.35);}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid rgba(246,232,200,.35);box-shadow:none;}
+.btn.ghost:hover{background:rgba(246,232,200,.12);}
+.btn:disabled{opacity:.5;cursor:default;transform:none;}
+
+/* ---------- ВЫБОР КАРТЫ ---------- */
+.step-hint{font-family:var(--script);font-size:clamp(20px,4vw,30px);color:var(--gold);margin:6px 0 4px;
+  text-shadow:0 0 18px rgba(246,232,200,.3);}
+.step-sub{max-width:520px;color:rgba(246,232,200,.75);font-size:14.5px;margin:0 auto 20px;line-height:1.5;}
+.deck{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;width:min(960px,96vw);margin:0 auto;}
+@media(max-width:760px){.deck{grid-template-columns:repeat(5,1fr);gap:8px;}}
+@media(max-width:420px){.deck{grid-template-columns:repeat(4,1fr);gap:7px;}}
+.card{position:relative;aspect-ratio:592/840;border-radius:12px;overflow:hidden;cursor:pointer;
+  box-shadow:0 8px 18px rgba(0,0,0,.4);transform:translateZ(0);transition:transform .3s ease, box-shadow .3s ease, filter .3s ease;
+  background:#0a1626;}
+.card img{width:100%;height:100%;object-fit:cover;display:block;}
+.card::after{content:"";position:absolute;inset:0;border-radius:12px;
+  box-shadow:inset 0 0 0 1px rgba(246,232,200,.18);pointer-events:none;}
+.card:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 16px 30px rgba(0,0,0,.5);
+  filter:brightness(1.06);}
+.card.chosen{animation:pick .6s ease both;}
+@keyframes pick{0%{transform:scale(1);}40%{transform:scale(1.12) rotate(-2deg);}100%{transform:scale(1);}}
+.card.shuffling{animation:wobble .5s ease;}
+@keyframes wobble{0%,100%{transform:translateY(0) rotate(0);}25%{transform:translateY(-4px) rotate(1.5deg);}75%{transform:translateY(3px) rotate(-1.5deg);}}
+
+/* ---------- РАСКРЫТИЕ (ПЕРЕВОРОТ) ---------- */
+.reveal-overlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%, rgba(10,20,34,.7), rgba(5,10,18,.92));
+  backdrop-filter:blur(6px);padding:18px;}
+.reveal-overlay.active{display:flex;animation:fade .5s ease both;}
+.reveal-perspective{perspective:1700px;}
+.reveal-card{position:relative;transform-style:preserve-3d;
+  transition:width .85s cubic-bezier(.2,.8,.2,1), height .85s cubic-bezier(.2,.8,.2,1);
+  will-change:width,height,transform;}
+.reveal-card .reveal-inner{position:absolute;inset:0;transform-style:preserve-3d;
+  transition:transform .95s cubic-bezier(.2,.85,.25,1);}
+.reveal-card.opened .reveal-inner{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;overflow:hidden;box-shadow:var(--shadow);}
+.face.front{background:#0a1626;}
+.face.back{transform:rotateY(180deg);background:var(--cream);}
+.face img{width:100%;height:100%;display:block;}
+.face.front img{object-fit:cover;}
+.face.back img{object-fit:contain;background:var(--cream);}
+/* текст послания поверх оборота */
+
+/* панель под картой */
+.reveal-panel{position:relative;z-index:2;margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:14px;
+  max-width:620px;text-align:center;}
+.q-echo{font-family:var(--script);font-size:clamp(18px,3.4vw,26px);color:var(--gold);
+  text-shadow:0 0 18px rgba(246,232,200,.3);}
+.reveal-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+
+/* искры / волшебство */
+.spark{position:fixed;z-index:40;width:10px;height:10px;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#fff7e0 0%,var(--gold) 45%,rgba(246,232,200,0) 70%);
+  box-shadow:0 0 12px rgba(246,232,200,.9);animation:spark-fly 1.6s ease-out forwards;}
+@keyframes spark-fly{0%{transform:translate(0,0) scale(.3);opacity:0;}
+  15%{opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0;}}
+
+.footer-note{position:relative;z-index:2;text-align:center;color:rgba(246,232,200,.4);font-size:12px;
+  padding:18px;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="stage-wrap">
+  <header class="topbar">
+    <button class="sound-btn" id="soundBtn" aria-pressed="true">🔔 Звук: вкл</button>
+  </header>
+
+  <!-- СЦЕНА 1: ВОПРОС -->
+  <section class="scene active" id="sceneQuestion">
+    <div class="hero-wrap">
+      <p class="subtitle hero-text">Перед вами 32 карты с Новогодними посланиями. Остановитесь на мгновение. Подумайте и неспеша задайте вопрос, который вас беспокоит в предстоящем году. Разложите карты и сделайте свой выбор.</p>
+      <div class="hero">
+        <img class="hero-img" src="assets/start.png" alt="Новогодние предсказания">
+        <div class="hero-btnwrap"><button class="btn" id="toDeck">Разложить карты</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЦЕНА 2: ВЫБОР -->
+  <section class="scene" id="sceneDeck" style="padding-top:64px;">
+    <p class="eyebrow">Шаг второй</p>
+    <div class="step-hint">Выберите карту, к которой тянется душа</div>
+    <p class="step-sub">Закройте глаза, подумайте о своём вопросе и доверьтесь первому порыву.
+      Среди 32 карт есть ровно та, что ждёт именно вас.</p>
+    <div class="deck" id="deck"></div>
+    <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn ghost" id="reshuffle">Перемешать колоду</button>
+      <button class="btn ghost" id="backToQuestion">Изменить вопрос</button>
+    </div>
+  </section>
+</div>
+
+<!-- СЦЕНА 3: РАСКРЫТИЕ -->
+<div class="reveal-overlay" id="revealOverlay">
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <div class="reveal-perspective">
+      <div class="reveal-card" id="revealCard">
+        <div class="reveal-inner">
+          <div class="face front"><img id="revealFront" alt="обложка карты"></div>
+          <div class="face back">
+            <img id="revealBack" alt="оборот карты">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal-panel">
+      <div class="reveal-actions">
+        <button class="btn" id="againCard">Ещё одна карта ✦</button>
+        <button class="btn ghost" id="newQuestion">Новый вопрос</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">Обложки 1–32 подставлены. Все 32 оборота подставлены.</div>
+
+<script>
+/* =========================================================================
+   КОНФИГУРАЦИЯ КАРТ
+   -------------------------------------------------------------------------
+   Здесь 32 карты. Сейчас обложки и обороты берутся из 6 образцов по кругу.
+   Когда пришлёте свои 32 карты:
+     1) положите обложки в assets/covers/cover_01.png ... cover_32.png
+     2) положите обороты  в assets/backs/back_01.png  ... back_32.png
+     3) замените строку cover/back на `assets/covers/cover_${i+1}.png`
+        и `assets/backs/back_${i+1}.png` (см. блок CARDS ниже)
+     4) впишите свои послания в массив MESSAGES (32 строки)
+   ========================================================================= */
+const SAMPLE_COVERS = 32;  // все 32 обложки готовы (файлы cover_01..32)
+const BACKS_READY = 32;   // сколько оборотов уже загружено (back_01..back_32)
+const SAMPLE_BACKS = 6;   // образцы для карт, у которых оборота ещё нет
+
+const MESSAGES = [
+  "В новом году к тебе придёт спокойствие — тихое, как первый снег.",
+  "Год подарит встречу, которая изменит твою карту жизни.",
+  "То, что казалось закрытым, откроется. Постучись ещё раз.",
+  "Тебя ждёт путешествие — не обязательно далёкое, но важное.",
+  "В этом году разреши себе быть счастливым без повода.",
+  "Сбудется маленькое чудо, которое ты перестал ждать.",
+  "Год научит тебя отпускать — и в этом будет свобода.",
+  "Рядом окажется человек, чьё тепло согреет зиму.",
+  "Твои слова наконец найдут тех, кто умеет слушать.",
+  "Придёт время, когда усталость отступит и вернётся сила.",
+  "Ты сделаешь шаг, о котором долго мечтал — и не пожалеешь.",
+  "Год принесёт достаток туда, где прежде была пустота.",
+  "Открой дверь переменам — за ней светлее, чем кажется.",
+  "Кто-то издалека вспомнит тебя добром. Пошли его дальше.",
+  "Твоя смелость в этом году окупится втройне.",
+  "Случится момент, ради которого стоило ждать весь год.",
+  "Ты найдёшь дом там, где раньше был лишь адрес.",
+  "Год подарит здоровье — береги его, как сокровище.",
+  "Твоё творчество заговорит голосом, который услышат.",
+  "Прощение, что ты дашь себе, исцелит больше, чем слова.",
+  "В этом году ты встретишь себя настоящего — и полюбишь.",
+  "Удача повернётся к тебе той стороной, что светлее.",
+  "Тихая радость поселится в мелочах, которые ты ценишь.",
+  "Год принесёт ясность туда, где была путаница.",
+  "Ты станешь опорой для кого-то — и это укрепит тебя.",
+  "Сбудется желание, о котором ты боялся даже мечтать.",
+  "Тёплый свет проводит тебя через любую тёмную ночь.",
+  "В этом году ты наконец-то отдохнёшь по-настоящему.",
+  "Твоя интуиция станет верным компасом — доверяй ей.",
+  "Год подарит второй шанс там, где ты считал всё конченным.",
+  "Любовь найдёт дорогу к тебе, если ты откроешь окно.",
+  "Впереди — год, о котором потом скажешь: «это был поворот»."
+];
+
+// Сборка 32 карт. Обложки уже готовы (cover_01..32). Обороты пока берутся из
+// 6 образцов по кругу (SAMPLE_BACKS) — замените на свои 32 файла back_01..32
+// и поставьте SAMPLE_BACKS = 32, тогда строка back: ниже подхватит их.
+const CARDS = Array.from({length:32}, (_, i) => ({
+  id: i + 1,
+  cover: `assets/covers/cover_${String(i+1).padStart(2,'0')}.png`,
+  back:  i < BACKS_READY
+           ? `assets/backs/back_${String(i+1).padStart(2,'0')}.png`
+           : `assets/backs/back_${(i % SAMPLE_BACKS) + 1}.png`
+}));
+
+/* ======================= ЛОГИКА ИНТЕРФЕЙСА ======================= */
+const $ = (s) => document.querySelector(s);
+const scenes = { question: $("#sceneQuestion"), deck: $("#sceneDeck") };
+let currentQuestion = "";
+let soundOn = true;
+let audioCtx = null;
+
+
+/* --- звук (мягкий колокольчик через WebAudio, без файлов) --- */
+function ensureAudio(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  return audioCtx;
+}
+function chime(){
+  if(!soundOn) return;
+  const ctx = ensureAudio(); if(!ctx) return;
+  if(ctx.state === "suspended") ctx.resume();
+  const now = ctx.currentTime;
+  [880, 1174.7, 1567.98].forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    const t = now + i*0.12;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.18, t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+1.6);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t+1.7);
+  });
+}
+$("#soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  $("#soundBtn").textContent = soundOn ? "🔔 Звук: вкл" : "🔕 Звук: выкл";
+  $("#soundBtn").setAttribute("aria-pressed", String(soundOn));
+  if(soundOn) chime();
+};
+
+/* --- переходы между сценами --- */
+function showScene(name){
+  Object.values(scenes).forEach(s => s.classList.remove("active"));
+  scenes[name].classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("#toDeck").onclick = () => {
+  currentQuestion = "";
+  buildDeck();
+  showScene("deck");
+};
+$("#backToQuestion").onclick = () => showScene("question");
+
+/* --- сборка колоды --- */
+let deckOrder = [];
+function shuffledIndices(){
+  const a = [...Array(32).keys()];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function buildDeck(){
+  deckOrder = shuffledIndices();
+  const deck = $("#deck");
+  deck.innerHTML = "";
+  deckOrder.forEach(idx => {
+    const card = CARDS[idx];
+    const el = document.createElement("div");
+    el.className = "card";
+    el.dataset.idx = idx;
+    el.innerHTML = `<img src="${card.cover}" alt="карта" loading="lazy">`;
+    el.onclick = () => chooseCard(idx, el);
+    deck.appendChild(el);
+  });
+}
+$("#reshuffle").onclick = () => {
+  buildDeck();
+  // лёгкое «живое» покачивание
+  document.querySelectorAll(".card").forEach((c,i)=>{
+    setTimeout(()=>{ c.classList.add("shuffling"); setTimeout(()=>c.classList.remove("shuffling"),500); }, i*18);
+  });
+};
+
+/* --- выбор карты --- */
+function chooseCard(idx, el){
+  if(el.classList.contains("chosen")) return;
+  document.querySelectorAll(".card").forEach(c=>c.style.pointerEvents="none");
+  el.classList.add("chosen");
+  chime();
+  setTimeout(()=> openReveal(idx), 620);
+}
+
+/* --- раскрытие (переворот) --- */
+const overlay = $("#revealOverlay");
+const revealCard = $("#revealCard");
+function sizeCard(opened){
+  const vw = window.innerWidth;
+  if(!opened){
+    const w = Math.min(320, vw*0.8);
+    revealCard.style.width = w + "px";
+    revealCard.style.height = (w * 840/592) + "px";
+  } else {
+    const w = Math.min(580, vw*0.94);
+    revealCard.style.width = w + "px";
+    revealCard.style.height = (w * 596/840) + "px";
+  }
+}
+function openReveal(idx){
+  const card = CARDS[idx];
+  $("#revealFront").src = card.cover;
+  $("#revealBack").src  = card.back;
+  sizeCard(false);
+  revealCard.classList.remove("opened");
+  overlay.classList.add("active");
+  // запускаем переворот
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{
+    sizeCard(true);
+    revealCard.classList.add("opened");
+  }));
+  // доброе волшебство — после переворота
+  setTimeout(()=> magic(card), 1050);
+}
+function closeReveal(){
+  overlay.classList.remove("active");
+  revealCard.classList.remove("opened");
+  document.querySelectorAll(".card").forEach(c=>c.style.pointerEvents="");
+}
+
+/* --- ВОЛШЕБСТВО: золотые искры и звон --- */
+function magic(card){
+  chime();
+  const r = revealCard.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  // золотой дождь искр
+  const n = 46;
+  for(let i=0;i<n;i++){
+    const s = document.createElement("div");
+    s.className = "spark";
+    const ang = Math.random()*Math.PI*2;
+    const dist = 60 + Math.random()*Math.max(r.width,r.height)*0.9;
+    s.style.left = cx + "px"; s.style.top = cy + "px";
+    s.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang)*dist + "px");
+    s.style.width = s.style.height = (6+Math.random()*10) + "px";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 1700);
+  }
+}
+
+/* --- кнопки раскрытия --- */
+$("#againCard").onclick = () => { closeReveal(); showScene("deck"); };
+$("#newQuestion").onclick = () => { closeReveal(); showScene("question"); };
+
+/* ======================= ЗВЁЗДНЫЙ СНЕГ ======================= */
+(function snow(){
+  const cv = document.getElementById("sky");
+  const ctx = cv.getContext("2d");
+  let W,H,parts;
+  function resize(){
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+    const count = Math.min(140, Math.floor(W*H/12000));
+    parts = Array.from({length:count}, ()=>({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.8+0.4, s: Math.random()*0.5+0.2,
+      d: Math.random()*Math.PI*2, tw: Math.random()*0.04+0.01
+    }));
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.y += p.s; p.x += Math.sin(p.d)*0.3; p.d += p.tw;
+      if(p.y > H+5){ p.y = -5; p.x = Math.random()*W; }
+      const a = 0.5 + Math.sin(p.d*20)*0.4;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(246,232,200," + Math.max(0.15,a) + ")";
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71aa8aa2aaf3b7d',t:'MTc5ODU2Njc0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71aa8aa2aaf3b7d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
